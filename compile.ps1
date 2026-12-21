@@ -1,0 +1,4 @@
+﻿$ErrorActionPreference='Stop'
+Set-Location $PSScriptRoot
+$f="$env:windir\Microsoft.NET\Framework64\v4.0.30319"
+& "$f\csc.exe" /nologo /target:winexe /win32icon:src\mark.ico /platform:x64 /codepage:65001 /out:app\Дело.exe /r:"$f\WPF\PresentationCore.dll" /r:"$f\WPF\PresentationFramework.dll" /r:"$f\WPF\WindowsBase.dll" /r:System.Xaml.dll /r:System.Web.dll /r:app\Microsoft.Web.WebView2.Core.dll /r:app\Microsoft.Web.WebView2.Wpf.dll /resource:src\collect.js,collect /resource:src\records.js,records /resource:src\meta.js,meta /resource:src\refs.js,refs /resource:src\files.js,files /resource:src\kad.js,kad /resource:src\report.html,report /r:System.Web.Extensions.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Security.dll /resource:src\home.html,home src\Home.cs src\Downloads.cs src\Advanced.cs src\Watch.cs src\Main.cs

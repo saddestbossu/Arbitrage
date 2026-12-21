@@ -1,0 +1,101 @@
+<!doctype html><meta charset=utf-8><style>
+:root{--bg:#f1f5f8;--card:white;--ink:#14354b;--muted:#526c7c;--line:#d6e3ea;--accent:#006c64;--soft:#ddf4ec}
+.dark{color-scheme:dark;--bg:#0e1c29;--card:#182c3d;--ink:#e7f2fa;--muted:#b0c5d5;--line:#304b60;--accent:#7edfcf;--soft:#184740}
+*{box-sizing:border-box}body{margin:0 auto;background:var(--bg);color:var(--ink);font:15px/1.45 Segoe UI,sans-serif;max-width:1180px;padding:8px 18px 22px}
+header,.flex,nav,.ops{display:flex;align-items:center;gap:7px;flex-wrap:wrap}header{background:linear-gradient(112deg,#12324b,#075961);color:white;justify-content:space-between;padding:18px 23px;border-radius:16px}
+h1,h2,h3,p{margin:0}h1{font-size:25px}header span{color:#c6eee9}header button{background:#ffffff18;color:white;border:1px solid #ffffff50}button,select{cursor:pointer;background:var(--card);color:var(--accent);border:1px solid var(--line);border-radius:9px;font:600 14px Segoe UI;padding:8px 12px}button:hover,button.on{color:white;background:#00766d}
+nav{padding:10px 0}nav button{background:none;border:none;color:var(--muted)}
+.grid,.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.stats{grid-template-columns:repeat(3,1fr);margin-bottom:12px}.stats button{display:flex;justify-content:space-between;align-items:center;text-align:left;padding:13px 18px;font-size:15px}.stats b{font-size:24px}
+section{padding:17px 19px;background:var(--card);border-radius:14px;border:1px solid var(--line);min-width:0}h2{font-size:18px;margin-bottom:10px}h3{font-size:16px}small,.hint{color:var(--muted);font-size:13px}.row{padding:12px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.row p{white-space:pre-line;margin:5px 0}.ops{margin-top:7px}.ops button{padding:6px 10px;font-size:13px}.name{padding:0;border:0;text-decoration:underline;text-underline-offset:3px;font-size:16px}.name:hover{background:var(--soft);color:var(--accent)}.tag{color:var(--accent);background:var(--soft);padding:3px 8px;border-radius:6px;font-size:13px}.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin-top:12px}.week button{padding:9px 0;border-color:transparent}.week .busy{background:var(--soft);color:var(--accent);font-weight:bold;border-color:var(--accent)}.week .today{outline:2px solid #e3aa46}.flex{justify-content:space-between}label{display:flex;align-items:center;gap:10px;padding:11px 0}input{accent-color:#00766d;width:18px;height:18px}.warn{color:#ac6511}.dark .warn{color:#ffd58c}summary{cursor:pointer}details{margin-top:7px}article{padding:7px 0} @media(max-width:760px){.grid{grid-template-columns:1fr}.stats button{font-size:13px;padding:7px}}
+</style>
+<header><div><h1>Мои дела</h1><span>Арбитраж 2.0 · данные хранятся на этом компьютере</span></div><div class="ops"><button id="refresh">Проверить все</button><button id="theme">Тёмная тема</button></div></header>
+<nav></nav><main></main>
+<script>
+let d,tab=0,month=new Date(),selected='',scroll=0;
+const main=document.querySelector('main'),nav=document.querySelector('nav');
+const send=(cmd,n='')=>chrome.webview.postMessage(cmd+'|'+n);
+function el(p,t,v='',cl=''){const c=document.createElement(t);c.textContent=v;c.className=cl;p.append(c);return c}
+function btn(p,v,f,c=''){const b=el(p,'button',v,c);b.onclick=f;return b}
+function go(i){tab=i;selected='';paint();window.scrollTo(0,0)}
+function panel(p,title){let s=el(p,'section');el(s,'h2',title);return s}
+function row(p,n){let r=el(p,'div','','row');btn(r,n,()=>send('open',n),'name');return r}
+function empty(p,v){el(p,'div',v,'hint')}
+function ops(p,n){
+ const a=el(p,'div','','ops'),c=d.items.find(x=>x.Num===n);
+ if(c?.Saved)btn(a,'Офлайн-копия',()=>send('offline',n));
+ btn(a,c?.Note?'Заметка ✎':'＋ Заметка',()=>send('note',n));
+ if(d.watch.some(x=>x.Num===n))btn(a,'Снять с отслеживания',()=>send('remove',n))
+}
+function watched(p){
+ if(!d.watch.length)empty(p,'Найдите дело по номеру и нажмите «Отслеживать дело» в сводке.');
+ for(const w of d.watch){
+ const r=row(p,w.Num),c=d.items.find(x=>x.Num===w.Num);
+ if(w.News.length)btn(r,'Новых: '+w.News.length,()=>go(2),'tag');
+ if(c?.Status)el(r,'p',c.Status);el(r,'small','Проверено '+(w.Last||'—'));
+ if(w.Error)el(r,'div',w.Error,'warn');ops(r,w.Num)
+ }
+}
+function agenda(p,limit=10000){
+ const arr=d.meet.filter(x=>!selected||x.day===selected).slice(0,limit);
+ if(!arr.length)empty(p,selected?'На выбранную дату заседаний нет.':'КАД пока не указала предстоящих заседаний по отслеживаемым делам.');
+ for(const m of arr){const r=row(p,m.n);el(r,'h3',m.when);el(r,'small',m.zone+' · '+m.court);if(m.local)el(r,'div',m.local,'hint')}
+}
+function notices(p,compact=false){
+ const list=d.watch.filter(x=>x.News.length);
+ if(!list.length&&!d.alerts.length)empty(p,'Новых записей и напоминаний пока нет.');
+ for(const w of list){
+ const r=row(p,w.Num);el(r,'span',' +'+w.News.length,'tag');
+ for(const text of w.News.slice().reverse().slice(0,compact?1:undefined)){const det=el(r,'details');el(det,'summary',text.split(/\n+/).slice(0,2).join(' · '));el(det,'p',text)}
+ if(!compact)btn(r,'Отметить прочитанным',()=>send('seen',w.Num));else btn(r,'Все изменения →',()=>go(2))
+ }
+ for(const a of d.alerts.slice(0,compact?2:100)){const r=row(p,a.Num);el(r,'p',a.Text);el(r,'small',a.Time)}
+ if(!compact&&d.alerts.length)btn(p,'Очистить напоминания',()=>send('clearalerts'))
+}
+function calendar(p){
+ const wrap=panel(p,'Календарь заседаний'),head=el(wrap,'div','','flex');
+ const move=i=>{month=new Date(month.getFullYear(),month.getMonth()+i,1);selected='';paint()};
+ btn(head,'←',()=>move(-1));el(head,'h3',month.toLocaleDateString('ru',{month:'long',year:'numeric'}));btn(head,'→',()=>move(1));
+ const week=el(wrap,'div','','week');for(const day of ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'])el(week,'small',day);
+ const year=month.getFullYear(),mo=month.getMonth();
+ for(let i=0;i<(new Date(year,mo,1).getDay()+6)%7;i++)el(week,'span');
+ for(let i=1;i<=new Date(year,mo+1,0).getDate();i++){
+ const date=new Date(year,mo,i),key=date.toLocaleDateString('ru-RU'),count=d.meet.filter(m=>m.day===key).length;
+ btn(week,i+(count?' •':''),()=>{selected=selected===key?'':key;paint()},(count?'busy ':'')+(selected===key?'on ':'')+(new Date().toDateString()===date.toDateString()?'today':''))
+ }
+ btn(wrap,'Все ближайшие',()=>{selected='';paint()});el(wrap,'p','Даты указаны по времени суда. Сверяйте переносы с КАД.','hint');
+ agenda(panel(p,selected||'Ближайшие заседания'))
+}
+function settings(p){
+ const box=panel(p,'Параметры');
+ for(const [key,title] of [['auto','Запускать с Windows в фоне'],['background','При закрытии окна оставаться в трее'],['dark','Тёмная тема'],['remind','Напоминать за сутки, час и 15 минут'],['history','Сохранять историю поиска и офлайн-копии']]){
+ const l=el(box,'label'),c=el(l,'input');c.type='checkbox';c.checked=d[key];c.onchange=()=>send(key);el(l,'span',title)
+ }
+ el(box,'p','Проверка каждые 30 минут. Уведомления работают при запущенном приложении и включённом компьютере.','hint');
+ const z=panel(p,'Время заседаний');empty(z,'Сверьте часовой пояс с судом. Для неизвестных регионов начальное значение взято с компьютера.');
+ for(const w of d.watch){const r=el(z,'label');el(r,'span',w.Num);const select=el(r,'select');for(let i=2;i<=12;i++)select.add(new Option('UTC+'+i,i));select.value=w.zone;select.onchange=()=>send('zone',w.Num+'|'+select.value)}
+ btn(z,'Выйти из приложения',()=>send('exit'))
+}
+function paint(){
+ document.documentElement.classList.toggle('dark',d.dark);nav.replaceChildren();main.replaceChildren();
+ const count=d.watch.reduce((a,w)=>a+w.News.length,0);
+ ['Обзор','Календарь','Уведомления · '+(count+d.alerts.length),'История','Заметки','Настройки'].forEach((v,i)=>btn(nav,v,()=>go(i),i===tab?'on':''));
+ refresh.textContent=d.checking?'Проверяем…':'Проверить все';refresh.disabled=d.checking;refresh.onclick=()=>send('check');theme.textContent=d.dark?'Светлая тема':'Тёмная тема';theme.onclick=()=>send('dark');
+ if(tab===0){
+ const stats=el(main,'div','','stats');
+ for(const [v,n,i] of [['Отслеживаю',d.watch.length,0],['Новые записи',count,2],['Заседания',d.meet.length,1]])el(btn(stats,v,()=>i?go(i):document.getElementById('follow').scrollIntoView()),'b',n);
+ const g=el(main,'div','','grid');const w=panel(g,'Отслеживаемые дела');w.id='follow';watched(w);
+ const r=el(g,'div');agenda(panel(r,'Ближайшие заседания'),3);const u=panel(r,'Последние изменения');u.style.marginTop='12px';notices(u,true)
+ }else if(tab===1)calendar(el(main,'div','','grid'));
+ else if(tab===2)notices(panel(main,'Центр уведомлений'));
+ else if(tab===5)settings(el(main,'div','','grid'));
+ else{
+ const h=tab===3,p=panel(main,h?'История поиска и сохранённые дела':'Личные заметки');
+ if(h)btn(p,'Очистить историю и копии',()=>send('clear'));
+ const items=d.items.filter(x=>h?x.Opened||x.Saved:x.Note);
+ if(!items.length)empty(p,h?'Здесь появятся открытые дела.':'Откройте дело и нажмите «Заметка».');
+ for(const x of items){const r=row(p,x.Num);el(r,'small','  '+(h?x.Opened:x.Edited));if(h)el(r,'p',x.Status);if(x.Note)el(r,'p',x.Note);if(h&&x.Saved)el(r,'small','Копия от '+x.Saved);ops(r,x.Num)}
+ }
+}
+chrome.webview.addEventListener('message',e=>{d=e.data;if(d.page>=0){tab=d.page;selected="";window.scrollTo(0,0)}paint()});
+</script>
+

@@ -1,0 +1,433 @@
+<!doctype html><html class="@THEME@"><meta charset=utf-8><style>
+body{background:#f2f6f9;color:#163047;font:16px/1.5 Segoe UI,sans-serif;margin:auto;padding:16px;max-width:980px}header,section{background:white;border:1px solid #dae4ed;border-radius:16px;padding:22px;margin-bottom:16px}h1,h2{margin:0 0 8px}small{color:#576c7b}aside{background:#e2f5ef;color:#075d52;padding:14px;border-radius:10px;margin:12px 0;white-space:pre-line}button{background:white;color:inherit;font:inherit;border:1px solid #cadbe3;border-radius:10px;margin:0 6px 12px 0;padding:9px 16px;cursor:pointer}button.sel{background:#006c64;color:white}a{color:#006c64}p{white-space:pre-wrap;overflow-wrap:anywhere;border-bottom:1px solid #e6ecf0;padding-bottom:10px}section{display:none}.open{display:block}@media print{body{background:white;padding:0;font-size:11pt}nav{display:none}section{display:block}header,section{border:0;padding:0}h2{break-after:avoid}}
+section a{display:block;padding:10px 14px;border-radius:8px;background:#edf8f5;text-decoration:none}section a:hover{background:#d4ede6}#filesBtn{font-weight:600}@media print{.controls,#updates{display:none!important}}[hidden]{display:none!important}#updates{background:#fff3d4;padding:12px;border-radius:10px;margin-bottom:12px}#track{background:#006c64;color:white}.controls{margin-top:12px}nav{position:sticky;top:0;background:#f2f6f9;padding-top:6px}section a.inline{display:inline;padding:0;background:transparent;color:#006c64;text-decoration:underline;text-underline-offset:3px;cursor:pointer}section a.inline:hover{background:#d4ede6}.party{padding:14px;background:#f2f6f9;border-radius:10px;margin-bottom:8px}.party a{font-weight:600}.party div{margin-top:5px;font-size:14px;color:#526779}.partySummary p{margin:8px 0}#fullText p{line-height:1.9}dialog{color:#163047;width:min(620px,85vw);max-height:70vh;overflow:auto;border:0;border-radius:16px;padding:24px}dialog::backdrop{background:#102f4688}dialog p{white-space:pre-line}dialog button{background:#006c64;color:white}dialog h2{margin-top:8px}@media print{dialog{display:none!important}}body{max-width:1120px;padding:8px 18px;font-size:15px}
+header{padding:0;overflow:hidden;border:0;box-shadow:0 2px 6px #14334b10;margin:0 0 8px}
+.hero{background:linear-gradient(112deg,#12324b,#075961);color:white;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 21px}
+.hero small{display:block;color:#bce4e2;font-size:14px}.hero h1{font-size:27px;margin:0 0 2px;letter-spacing:.3px}.hero #phase{color:#d8f6e8;font-size:14px}
+aside{background:#ffffff12;border:1px solid #ffffff30;color:white;padding:10px 18px;white-space:normal;margin:0;max-width:45%}aside strong{display:block;font-size:19px}
+.controls{margin:0;padding:10px 14px;display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.controls button,nav button{font-size:14px;padding:8px 12px;margin:0;font-weight:600;transition:background .15s}
+.controls button:hover,nav button:hover{background:#e1f3f1;color:#075961}
+#track:hover,nav button.sel{background:#005e5c;color:white}
+#state:empty{display:none}#state{width:100%;margin-left:4px}#updates{margin:6px 14px 14px}
+nav{display:flex;flex-wrap:wrap;gap:3px;padding:6px 0 10px;z-index:2}nav button{background:transparent;border:none;color:#405d70}
+#overview{background:transparent;padding:0;border:none}
+#overview.open{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#overview>h2{display:none}
+.panel,.partySummary{background:white;border:1px solid #dce5eb;border-radius:14px;padding:16px 18px;min-width:0;overflow-wrap:anywhere}
+.panel h3,.partySummary h3{margin:0 0 10px;font-size:17px}
+.partySummary{grid-column:2;grid-row:1}.partySummary strong,.panel small{display:block;color:#546d7d;font-weight:500;font-size:13px}
+.partySummary p{border:none;margin:6px 0;padding:0}
+.facts{grid-column:1;grid-row:1;display:grid;grid-template-columns:1fr 1fr;gap:10px}.facts h3,.wide{grid-column:1/-1}.facts h3{margin:0}
+.panel .entry{border-top:1px solid #e6edf2;padding:9px 0}.panel .entry:last-child{padding-bottom:0}
+.panel .entry strong{display:block;margin:3px 0}.panel .entry a{padding:0;background:transparent;text-decoration:underline;text-underline-offset:3px}
+.panel button{margin:4px 0 0;padding:5px 8px;color:#006c64;font-size:14px}
+.foot{grid-column:1/-1;font-size:13px;color:#546d7d}.foot a{display:inline;padding:0;background:none;text-decoration:underline}
+@media(max-width:720px){#overview.open{display:flex;flex-direction:column}.facts{order:-1}aside{max-width:100%}.hero{padding:13px}nav{position:static}}
+@media print{.hero,aside,.hero small,.hero #phase{background:white;color:#163047}.panel button{display:none}#overview{display:block}.panel,.partySummary{margin-bottom:10px;break-inside:avoid}.panel .entry{break-inside:avoid}}
+.pane:not(#overview){background:none;border:0;padding:0}
+.pane>h2{font-size:20px;margin:10px 0}
+.tools,.eyebrow,.tileOps,.recordOps,.schedule{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tools{margin:0 0 12px;border-radius:12px;padding:10px 12px;background:#e4edf2}
+.tools input,.tools select{min-width:0;font:inherit;font-size:14px;border:1px solid #c8d8e1;background:white;color:#163047;padding:9px 12px;border-radius:8px;max-width:100%}
+.tools input{flex:1;min-width:150px}.tools small{margin:0 6px;font-weight:600}
+.pane button{margin:0;font-size:14px;padding:7px 12px;font-weight:600;color:#075d58}
+button:disabled{opacity:.5;cursor:default}
+.pane button:hover:not(:disabled){background:#e2f5ef}
+.pane button.primary{background:#006c64;color:white;border-color:#006c64}
+.pane button.primary:hover{background:#00524c}
+.cardGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:12px}
+.tile,.record,.empty,#fullText p{background:white;border:1px solid #dce5eb;padding:17px 19px;border-radius:14px;overflow-wrap:anywhere;box-shadow:0 2px 6px #14334b05}
+.tile:hover,.record:hover{border-color:#94bcb9}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.tileOps{margin-top:auto;padding-top:6px}
+.eyebrow{font-size:13px;font-weight:500;color:#526979}
+.badge{color:#00675e;background:#def4ed;border-radius:6px;font-weight:600;padding:4px 9px}
+.by{font-size:14px;color:#516879}
+.record{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px 20px;margin:0 0 10px}
+.recordBody{min-width:0}.recordOps{flex-direction:column;align-items:stretch}
+.record h3{margin:7px 0;font-size:16px;font-weight:600;line-height:1.45}
+.record h3 a,.tile a.tileTitle,.pane button.personName{display:inline;padding:0;background:transparent;color:#143a53;text-decoration:none;text-align:left;font-size:16px;font-weight:600;border:0;white-space:normal;overflow-wrap:anywhere}
+.record h3 a:hover,.tile a.tileTitle:hover,.pane button.personName:hover{color:#006c64;text-decoration:underline}
+.pane button.textAction{background:none;border:0;border-radius:3px;padding:0;color:#006c64;font:inherit;text-decoration:underline;text-underline-offset:3px;text-align:left}
+.recordOps a.docLink,.detail a.docLink{border-radius:8px;font-size:14px;font-weight:600;padding:8px 12px;text-align:center;text-decoration:none}
+.detail{grid-column:1/-1;background:#f3f7fa;padding:14px;border-radius:9px;line-height:1.75;font-size:14px}
+.detail .docLink,.detail button,.detail small{display:block;width:fit-content;margin-top:8px}
+.schedule{background:linear-gradient(112deg,#12324b,#075961);color:white;padding:15px 20px;border-radius:14px;gap:8px 16px}.schedule small{color:#bce4e2}.schedule strong{font-size:18px}.schedule button{margin-left:auto}
+.meeting{color:#006c64;margin-top:8px;font-weight:600}
+#timeline .stream{border-left:2px solid #c3dedb;margin-left:8px;padding-left:17px}
+#timeline article{position:relative}
+#timeline article:before{content:'';position:absolute;top:24px;left:-26px;border-radius:50%;width:10px;height:10px;background:#078177;border:2px solid #f2f6f9}
+#fullText p{white-space:pre-wrap;padding:22px 26px;line-height:1.85}
+#fullText .tools{position:sticky;top:var(--navH,54px);z-index:1}
+#fullText mark{background:#ffe5a0;border-radius:3px}#fullText mark.here{background:#006c64;color:white}
+.filtered{display:none!important}
+:focus-visible{outline:3px solid #e8ab3d;outline-offset:2px}
+@media(max-width:720px){.record{grid-template-columns:1fr}.recordOps{flex-direction:row}.tools input{flex-basis:100%}#fullText .tools{top:0}}
+@media print{.tools,.recordOps,.tileOps,.schedule button,.detail button,.panel button{display:none!important}.record,.tile,.filtered,.detail[hidden]{display:block!important;break-inside:avoid}.detail[hidden]{margin-top:5px}.cardGrid{display:block}.schedule,.schedule small{color:#163047;background:none}#fullText mark,#fullText mark.here{background:none;color:inherit}.pane button.textAction,.pane button.personName{color:inherit;text-decoration:none}}
+ .kadMenu{display:flex;flex-wrap:wrap;gap:6px 12px;border-bottom:1px solid #dce5eb;padding-bottom:12px;margin-bottom:12px;font-size:12px;font-weight:600}.textStamp{display:inline-block;background:#def4ed;color:#075961;padding:0 10px;border-radius:6px;margin:9px 0 2px}.pane .detail .textAction{display:inline;margin:0}#fullText p{margin:0}.recordBody .by button{font-size:14px} @media print{.pane button.textAction{display:inline!important}}.sourceRow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #e6edf0}.sourceRow strong{white-space:nowrap}#sources h4{margin:12px 0 0}.warning{background:#fff1cf;padding:12px 16px}.warning button{margin:4px 8px}.panel button+button{margin-left:7px}nav button{padding:8px 10px}@media screen{
+.dark{color-scheme:dark}.dark body,.dark nav{background:#0e1c29;color:#e7f2fa}
+.dark header,.dark .panel,.dark .partySummary,.dark .tile,.dark .record,.dark .empty,.dark #fullText p,.dark dialog,.dark .controls,.dark section:not(.pane){background:#182c3d;color:#e7f2fa;border-color:#304b60}
+.dark .tools,.dark .detail,.dark button,.dark select,.dark input{background:#20384c;color:#e7f2fa;border-color:#36566d}
+.dark .by,.dark time,.dark small,.dark .foot,.dark .partySummary strong,.dark .eyebrow{color:#b9cedb}
+.dark button.sel,.dark button:hover,.dark .pane button:hover{background:#006c64;color:white}
+.dark a,.dark .pane button,.dark .record h3 a,.dark .tile a.tileTitle,.dark .pane button.personName,.dark .meeting,.dark section a.inline{color:#91e8d7}
+.dark .docLink,.dark section a,.dark .badge{background:#174640;color:#91e8d7}.dark #updates,.dark .warning{background:#594820;color:white}.dark .textStamp{background:#1b534d;color:white}
+}
+</style><header>
+<div class="hero"><div><small>Картотека арбитражных дел</small><h1>@NUMBER@</h1><strong>@MODE@</strong><div id="phase"></div></div>
+<aside id="next"><small>Следующее заседание</small><strong id="when"></strong></aside></div>
+<div class="controls"><button id="track" data-cmd="track">Отслеживать дело</button><button id="check" data-cmd="check" hidden>Проверить все</button><button data-cmd="note">Заметка</button><button data-cmd="bundle">Скачать все PDF</button><button data-cmd="print">Отправить на печать</button><button data-cmd="pdf">Сохранить PDF</button><button data-cmd="submit">Подать документы в суд ↗</button><button data-cmd="code">Ввести код</button><button data-cmd="card">Открыть в КАД</button><small id="state"></small></div>
+<div id="updates" hidden><strong>Новые или изменённые записи</strong><div id="recent"></div><button id="seen" data-cmd="seen">Отметить прочитанными</button></div>
+</header>
+<nav></nav><main></main>
+<script>
+const get=id=>document.getElementById(id);
+for(const b of document.querySelectorAll('[data-cmd]'))b.onclick=()=>window.chrome.webview.postMessage(b.dataset.cmd);
+window.chrome.webview.addEventListener('message',({data:m})=>{
+if(m.payload)return;get('track').textContent=m.active?'Снять с отслеживания':'Отслеживать дело';
+get('check').hidden=!m.active;
+get('state').textContent=m.active?'Последняя проверка '+m.last+' · каждые 30 минут при открытом приложении. '+(m.error||''):'';
+get('updates').hidden=!m.news.length;
+get('recent').replaceChildren(...m.news.map(text=>Object.assign(document.createElement('p'),{textContent:text})));
+});
+const d=@DATA@, lines=d.text.split(/\n/).map(x=>x.trim()).filter(Boolean);
+if(d.court)document.querySelector('header small').textContent=d.court.replace('@NUMBER@','').trim();const dates=/\b\d{2}\.\d{2}\.\d{4}\b/, sessions=/заседани|отложен|перенос|перерыв|отменен|отменён|зал №/i;
+function excerpts(rx,before,after){let out=[],end=-1;lines.filter(x=>!/^(Отслеживать дело|Отправить на печать|Подать документы в суд|Ввести код)$/i.test(x)).forEach((v,i)=>{if(!rx.test(v))return;let start=Math.max(i-before,0);if(start<=end&&out.length)out[out.length-1]+=lines.slice(end+1,i+after+1).map(s=>'\n'+s).join('');else out.push(lines.slice(start,i+after+1).join('\n'));end=i+after});return out}
+const hearings=d.events.length?d.events.filter(s=>sessions.test(s)):excerpts(sessions,2,2);
+get('phase').textContent=d.meta.status;
+const meetings=[...new Set(d.meta.stages.map(x=>x.meeting).filter(Boolean))];
+get('when').textContent=meetings.join(' · ')||'Дата не указана в КАД';
+function node(parent,tag,cls='',text=''){
+ const e=document.createElement(tag);e.className=cls;e.textContent=text;parent.append(e);return e
+}
+function action(parent,label,fn,cls='quiet'){
+ const b=node(parent,'button',cls,label);b.onclick=fn;return b
+}
+function tab(title,rows=[]){
+ const b=node(document.querySelector('nav'),'button','',title+(title==='Сводка'||title==='Весь текст'?'':' · '+rows.length));
+ const s=node(document.querySelector('main'),'section','pane');
+ node(s,'h2','',title);
+ b.onclick=()=>{
+ document.querySelectorAll('nav button').forEach(x=>{x.classList.toggle('sel',x===b);x.setAttribute('aria-pressed',x===b)});
+ document.querySelectorAll('section').forEach(x=>x.classList.toggle('open',x===s));
+ if(document.querySelector('nav').getBoundingClientRect().top<=1)document.querySelector('nav').scrollIntoView()
+ };
+ return s
+}
+const fold=t=>t.toLocaleLowerCase('ru').replace(/ё/g,'е').replace(/\s+/g,' ').trim();
+function filterPanel(s,placeholder,items,groupLabel='Все типы'){
+ const bar=node(s,'div','tools');s.querySelector('h2').after(bar);
+ const input=node(bar,'input');input.type='search';input.placeholder=placeholder;input.setAttribute('aria-label',placeholder);
+ const groups=[...new Set(items.map(i=>i.group).filter(Boolean))];
+ const select=node(bar,'select');select.setAttribute('aria-label',groupLabel);select.add(new Option(groupLabel,''));
+ groups.forEach(g=>select.add(new Option(g,g)));select.hidden=groups.length<2;
+ const count=node(bar,'small');count.setAttribute('aria-live','polite');
+ const reset=action(bar,'Сбросить',()=>{input.value='';select.value='';apply();input.focus()});
+ const empty=node(s,'div','empty');
+ if(!items.length){bar.hidden=true;empty.append('В загруженной части дела записей нет. ',makeLink('Проверить в КАД','','card'));return}
+ empty.textContent='Совпадений нет. Измените запрос или сбросьте фильтр.';
+ function apply(){
+ const q=fold(input.value);let n=0;
+ for(const i of items){
+ const match=(!select.value||select.value===i.group)&&(!q||fold(i.text).includes(q));
+ i.el.classList.toggle('filtered',!match);if(match)n++
+ }
+ count.textContent=n+' из '+items.length;reset.hidden=!q&&!select.value;empty.hidden=n!==0
+ }
+ select.onchange=input.oninput=apply;apply()
+}
+function fileLink(parent,url,label='Открыть файл →'){
+ const a=makeLink(label,url);a.className='docLink';parent.append(a);return a
+}
+function richLine(parent,str){
+ const matches=d.refs.people.filter(p=>p.name.length>=4&&str.includes(p.name)).sort((a,b)=>b.name.length-a.name.length);
+ let rest=str;
+ while(rest){
+ const p=matches.filter(p=>rest.includes(p.name)).sort((a,b)=>rest.indexOf(a.name)-rest.indexOf(b.name))[0];
+ if(!p){parent.append(rest);break}
+ const i=rest.indexOf(p.name);parent.append(rest.slice(0,i));action(parent,p.name,()=>personInfo(p),'textAction');rest=rest.slice(i+p.name.length)
+ }
+}
+const records=d.events.map((raw,i)=>{
+ const r=d.records[i]||{},parts=raw.split('\n').map(x=>x.trim()).filter(Boolean);
+ const stamp=parts.find(x=>/дата и время судебного заседания|следующее заседание/i.test(x));
+ return {...r,raw,i,kind:r.kind||parts[1]||'Запись',date:r.date||parts[0],title:r.title||parts.find((x,k)=>k>1&&!/штрихкод|дата публикации/i.test(x)&&x!==r.who)||'Сведения КАД',files:r.files||[],meeting:stamp?.replace(/^.*?(?:дата и время судебного заседания|следующее заседание)\s*:?\s*/i,'')||''}
+});
+function feed(title,rows,mode){
+ const s=tab(title,rows);s.id=mode;
+ if(mode==='meetings'){
+ const next=node(s,'div','schedule');node(next,'small','','Следующее заседание по данным КАД');node(next,'strong','',meetings.join(' · ')||'Дата не указана');
+ action(next,'Сверить в КАД →',()=>window.chrome.webview.postMessage('card'));
+ node(s,'h3','','История заседаний и переносов')
+ }
+ const list=node(s,'div','stream'),items=[];
+ for(const r of rows){
+ const card=node(list,'article','record');
+ const body=node(card,'div','recordBody');
+ const line=node(body,'div','eyebrow');node(line,'span','badge',r.kind);if(r.stage)node(line,'small','',r.stage);node(line,'time','',(mode==='meetings'?'Дата записи: ':'')+r.date);
+ if(r.meeting)node(body,'div','meeting','Заседание · '+r.meeting);
+ const head=node(body,'h3');if(r.files.length)fileLink(head,r.files[0],r.title);else head.textContent=r.title;
+ if(r.who)richLine(node(body,'div','by'),r.who);
+ const controls=node(card,'div','recordOps');
+ r.files.forEach((url,i)=>fileLink(controls,url,r.files.length===1?'Открыть файл →':'Файл '+(i+1)+' →'));
+ const details=node(card,'div','detail');details.hidden=true;
+ const more=action(controls,'Подробнее ↓',()=>{details.hidden=!details.hidden;more.textContent=details.hidden?'Подробнее ↓':'Свернуть ↑';more.setAttribute('aria-expanded',!details.hidden)});
+ more.setAttribute('aria-expanded','false');
+ for(const line of r.raw.split(/\n+/).filter(x=>x.trim()))richLine(node(details,'div'),line);
+ if(r.publication)fileLink(details,r.publication,'Сведения о публикации →');
+ if(!r.files.length)node(details,'small','','К этой записи в загруженной карточке нет прямой ссылки на файл.');
+ if(mode!=='timeline')action(details,'Показать в хронологии →',()=>focusRecord(r.i));
+ items.push({el:card,group:r.kind,text:r.raw})
+ }
+ filterPanel(s,'Поиск по событиям, датам и именам',items)
+}
+function focusRecord(index){
+ jump('Ход дела');const s=get('timeline');s.querySelector('.tools button').click();
+ const el=s.querySelectorAll('.record')[index];if(!el)return;
+ el.scrollIntoView({block:'center'});el.animate([{background:'#b5eee1'},{background:'#fff'}],{duration:1600})
+}
+function fileCards(){
+ const s=tab('Файлы',d.links);s.id='filesList';document.querySelector('nav').lastElementChild.id='filesBtn';
+ const grid=node(s,'div','cardGrid'),items=[];
+ for(const [label,url] of d.links){
+ const r=records.find(r=>r.files.includes(url)),parts=label.split('  ·  ');
+ const date=r?.date||(parts.length>1?parts.shift():'');
+ const name=r?.title||parts.join(' · ').replace(/^\[Подписано\]\s*/,'');
+ const ext=new URL(url).pathname.split('/').pop().match(/\.([a-z0-9]{2,5})$/i)?.[1]?.toUpperCase()||(/pdfdocument/i.test(url)?'PDF':'Файл');
+ const card=node(grid,'article','tile'),line=node(card,'div','eyebrow');
+ node(line,'span','badge',ext);node(line,'time','',date);if(r)node(line,'small','',r.kind);
+ const a=fileLink(card,url,name);a.className='tileTitle';if(r?.who)richLine(node(card,'div','by'),r.who);
+ const ops=node(card,'div','tileOps');action(ops,'Открыть →',()=>a.click(),'primary');if(r)action(ops,'К событию',()=>focusRecord(r.i));
+ items.push({el:card,group:r?.kind||ext,text:[label,date,name,r?.raw].join(' ')})
+ }
+ filterPanel(s,'Название файла, дата или автор',items)
+}
+function peopleGrid(){
+ const list=d.refs.people,s=tab('Участники',list);
+ document.querySelector('nav').lastElementChild.id='peopleBtn';
+ const block=node(get('overview'),'div','partySummary');get('overview').querySelector('h2').after(block);
+ node(block,'h3','','Участники · '+list.length);
+ if(!list.length)block.append('Сведения об участниках не загружены.');
+ const grid=node(s,'div','cardGrid'),items=[];
+ for(const role of new Set(list.map(p=>p.role))){
+ const group=list.filter(p=>p.role===role),row=node(block,'p');node(row,'strong','',role);
+ group.forEach((p,i)=>{
+ if(i<3){if(i)row.append(', ');action(row,p.name,()=>personInfo(p),'textAction')}
+ const card=node(grid,'article','tile partyCard'),line=node(card,'div','eyebrow');node(line,'span','badge',role);
+ action(card,p.name,()=>personInfo(p),'personName');
+ node(card,'div','by',p.details||'Дополнительные сведения не опубликованы');
+ const ops=node(card,'div','tileOps');
+ action(ops,'Карточка участника →',()=>personInfo(p),'primary');
+ const hits=records.filter(r=>fold(r.raw).includes(fold(p.name)));
+ if(hits.length)action(ops,'События · '+hits.length,()=>{jump('Ход дела');const t=get('timeline');t.querySelector('select').value='';let q=t.querySelector('input');q.value=p.name;q.oninput()});
+ items.push({el:card,group:role,text:[role,p.name,p.details].join(' ')})
+ });
+ if(group.length>3)action(row,'Все '+group.length,()=>jump('Участники'),'quiet')
+ }
+ filterPanel(s,'Имя, организация или реквизиты',items,'Все роли')
+}
+function reading(s,p){
+ const bar=node(s,'div','tools');s.querySelector('h2').after(bar);
+ const q=node(bar,'input');q.type='search';q.placeholder='Найти в тексте дела';q.setAttribute('aria-label',q.placeholder);
+ const count=node(bar,'small');count.setAttribute('aria-live','polite');
+ const prev=action(bar,'← Назад',()=>move(-1)),next=action(bar,'Далее →',()=>move(1));
+ action(bar,'К началу ↑',()=>document.querySelector('nav').scrollIntoView());
+ let marks=[],index=-1;
+ function move(delta){
+ if(!marks.length)return;
+ marks[index]?.classList.remove('here');index=(index+delta+marks.length)%marks.length;
+ const el=marks[index];el.classList.add('here');el.scrollIntoView({block:'center'});count.textContent=(index+1)+' из '+marks.length
+ }
+ function search(){
+ for(const m of marks)m.replaceWith(document.createTextNode(m.textContent));p.normalize();marks=[];index=-1;
+ const term=q.value.trim().toLowerCase();
+ if(term){
+ const walk=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);let nodes=[];
+ while(walk.nextNode())nodes.push(walk.currentNode);
+ for(const n of nodes){
+ const value=n.data,lower=value.toLowerCase();let from=0,pos;
+ const fragment=document.createDocumentFragment();
+ while((pos=lower.indexOf(term,from))>=0){
+ fragment.append(value.slice(from,pos));marks.push(node(fragment,'mark','',value.slice(pos,pos+term.length)));from=pos+term.length
+ }
+ if(from){fragment.append(value.slice(from));n.replaceWith(fragment)}
+ }
+ }
+ count.textContent=term?'Найдено: '+marks.length:'';next.disabled=prev.disabled=!marks.length
+ }
+ q.oninput=search;q.onkeydown=e=>{if(e.key==='Enter')move(e.shiftKey?-1:1)};search()
+}
+function personInfo(person){document.querySelectorAll('dialog:not([open])').forEach(x=>x.remove());
+ const dialog=document.createElement('dialog');
+ const add=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;dialog.append(el);return el};
+ add('small',person.role+' · @NUMBER@');
+ add('h2',person.name);
+ add('p',person.details||'КАД не опубликовала дополнительные сведения.');
+ const normalize=t=>t.toLowerCase().replace(/[^а-яёa-z0-9]/gi,'');
+ const name=normalize(person.name);
+ const hits=d.events.filter(row=>name.length>=4&&normalize(row).includes(name));
+ if(hits.length){add('h3','Упоминания в хронологии · '+hits.length);for(const h of hits)add('p',h)}
+ if(person.url){
+ const a=add('a','Открыть исходную карточку КАД ↗');a.href=person.url;a.target='_blank';a.className='inline';
+ add('p','Отдельная карточка может быть недоступна на сайте суда.');
+ }
+ add('button','Вернуться к делу').onclick=()=>dialog.close();
+ dialog.onclose=()=>dialog.remove();document.body.append(dialog);dialog.showModal();
+}
+function makeLink(label,url,cmd){
+ const a=document.createElement('a');a.textContent=label;a.className='inline';
+ if(cmd){a.href='#';a.onclick=e=>{e.preventDefault();cmd.startsWith('tab:')?jump(cmd.slice(4)):window.chrome.webview.postMessage(cmd)}}
+ else{a.href=url;a.target='_blank';a.rel='noopener';const person=d.refs.people.find(p=>p.url&&p.url===url);if(person)a.onclick=e=>{e.preventDefault();personInfo(person)}}
+ return a
+}
+function jump(title){
+ const b=[...document.querySelectorAll('nav button')].find(x=>x.textContent===title||x.textContent.startsWith(title+' ·'));
+ if(b){b.click();document.querySelector('nav').scrollIntoView()}
+}
+function fullText(){
+ tab('Весь текст',[lines.join('\n')]);
+ const s=document.querySelector('main').lastElementChild;
+ document.querySelector('nav').lastElementChild.textContent='Весь текст';s.id='fullText';const p=node(s,'p');
+ const text=lines.join('\n').replace(/[^\S\n]+/g,' ');
+ const norm=text.replace(/\s/g,' ').toLowerCase();
+ const links=[];
+ function mark(start,end,ref){
+ if(start<0||links.some(x=>x.start<end&&x.end>start))return false;
+ links.push({start,end,ref});return true
+ }
+ const nextPos=new Map();
+ for(const r of d.refs.references){
+ const key=r.name.toLowerCase();let start=norm.indexOf(key,nextPos.get(key)||0);
+ if(start>=0){mark(start,start+key.length,r);nextPos.set(key,start+key.length)}
+ }
+ const commands={'Участники дела':'tab:Участники','Суды и судьи':'judges','Судебные акты':'acts','Хронология':'tab:Ход дела','Календарь':'tab:Заседания','Электронное дело':'electronic'};
+ for(const [word,cmd] of Object.entries(commands)){
+ for(const m of text.matchAll(new RegExp('^'+word+'$','gmi')))mark(m.index,m.index+m[0].length,{cmd})
+ }
+ for(const r of [...d.refs.people.filter(x=>x.url),...d.refs.references.filter(x=>x.url&&/\/SideCard\//i.test(x.url))]){
+ const label=r.name.toLowerCase();if(label.length<3)continue;
+ for(let i=norm.indexOf(label);i>=0;i=norm.indexOf(label,i+label.length))mark(i,i+label.length,r)
+ }
+ for(const m of text.matchAll(/[АA]\d{2,3}-\d{1,9}\/\d{4}(?!\d)/gi)){
+ const num=m[0].toUpperCase().replace('A','А');mark(m.index,m.index+m[0].length,{cmd:num==='@NUMBER@'?'card':'search:'+num})
+ }
+ let at=0;
+ for(const {start,end,ref} of links.sort((a,b)=>a.start-b.start)){
+ p.append(text.slice(at,start),makeLink(text.slice(start,end),ref.url,ref.cmd));at=end
+ }
+ p.append(text.slice(at));
+const menu=document.createElement('span');menu.className='kadMenu';
+const menuNames=/^(КАРТОТЕКА|СТРАЖ|БАНК РЕШЕНИЙ|КАЛЕНДАРЬ|ПЕРЕРЫВЫ|МОЙ АРБИТР|ПРОВЕРКА ЭП|О НАС|ВОЙТИ)$/i;
+for(const c of [...p.childNodes]){
+ if(!c.textContent.trim()){c.remove();continue}
+ if(c.nodeName==='A'&&menuNames.test(c.textContent.trim()))menu.append(c);
+ else break
+}
+if(menu.childElementCount)p.prepend(menu);
+for(const c of [...p.childNodes]){
+ if(c.nodeType!==3)continue;
+ const chunks=c.data.split(/(^\d{2}\.\d{2}\.\d{4}$|^Первая инстанция$|^Апелляционная инстанция$|^Кассационная инстанция$)/gm);
+ if(chunks.length>1){
+ const f=document.createDocumentFragment();
+ chunks.forEach((v,i)=>{if(i%2)node(f,'strong','textStamp',v);else f.append(v)});c.replaceWith(f)
+ }
+}
+reading(s,p)
+}
+
+let events=[];for(let l of lines){if(dates.test(l)||!events.length)events.push(l);else events[events.length-1]+='\n'+l}
+function overview(){
+ tab('Сводка',[]);
+ const s=document.querySelector('main section');s.id='overview';
+ document.querySelector('nav button').textContent='Сводка';
+ s.querySelector('p')?.remove();
+ const put=(el,tag,text='',cls='')=>{let v=document.createElement(tag);v.className=cls;v.textContent=text;el.append(v);return v};
+ const panel=(name,cls='')=>{let box=put(s,'div','','panel '+cls);put(box,'h3',name);return box};
+ const go=(el,label,target)=>put(el,'button',label).onclick=()=>jump(target);
+ const facts=panel('О деле','facts');
+ function field(label,value,cls=''){let el=put(facts,'div','',cls);put(el,'small',label);put(el,'div',value||'Не указано')}
+ field('Дата регистрации',d.meta.date);field('Длительность',d.meta.duration);
+ field('Категория',d.meta.category,'wide');if(d.numbers.length>1)field('Номера в КАД',d.numbers.join(' · '),'wide');
+ const stages=panel('Рассмотрение дела');
+ for(const stage of d.meta.stages){
+ let box=put(stages,'div','','entry');
+ put(box,'small',[stage.title,stage.date].filter(Boolean).join(' · '));
+ if(stage.court)put(box,'strong',stage.court);
+ if(stage.result){
+ if(stage.url)box.append(makeLink(stage.result,stage.url));else put(box,'div',stage.result)
+ }
+ }
+ go(stages,'Ход дела →','Ход дела');go(stages,'Суды и судьи →','Данные КАД');
+ const files=panel('Судебные документы');
+ for(const [name,url] of d.links.slice(0,3)){
+ const row=put(files,'div','','entry');let parts=name.split('  ·  ');
+ if(parts.length>1)put(row,'small',parts.shift());
+ row.append(makeLink(parts.join(' · '),url))
+ }
+ if(!d.links.length)put(files,'div','В загруженной части карточки нет открытых файлов.');
+ go(files,'Все файлы ('+d.links.length+') →','Файлы');
+ const foot=put(s,'div','Сведения на @TIME@ · Показана загруженная часть дела. Сверяйте даты с ','foot');foot.append(makeLink('карточкой КАД','@LINK@'));
+}
+overview();
+feed('Ход дела',records,'timeline');
+peopleGrid();
+feed('Заседания',records.filter(r=>r.meeting||sessions.test(r.raw)),'meetings');
+fileCards();
+feed('Записи об актах',records.filter(r=>/решение|определение|постановление|приказ|судебный акт|исполнительный лист/i.test(r.kind)),'acts');
+fullText();
+function sources(){
+ const s=tab('Данные КАД');s.id='sources';
+ document.querySelector('nav').lastElementChild.textContent='Данные КАД';
+ const menu=node(s,'div','tools');
+ for(const [text,cmd] of [['Исходная карточка','card'],['Суды и судьи','judges'],['Судебные акты','acts'],['Электронное дело','electronic'],['Расширенный поиск','advanced']])action(menu,text,()=>window.chrome.webview.postMessage(cmd));
+ const grid=node(s,'div','cardGrid');
+ const report=node(grid,'article','panel');node(report,'h3','','Загруженные страницы');
+ node(report,'small','','Снимок КАД · @TIME@');
+ for(const [name,count] of d.sources){
+ const row=node(report,'div','sourceRow');node(row,'span','',name);node(row,'strong','',count+' стр.')
+ }
+ if(!d.warnings.length)node(report,'small','','При переходе по доступным страницам ошибок не обнаружено.');
+ const judges=node(grid,'article','panel');node(judges,'h3','','Суды и судьи');
+ for(const h of new Set(d.judges.map(j=>j.heading))){
+ node(judges,'h4','',h);
+ for(const j of d.judges.filter(z=>z.heading===h)){
+ const r=node(judges,'div','sourceRow');
+ if(j.url)r.append(makeLink(j.text,j.url));else node(r,'span','',j.text);
+ const clean=x=>fold(x).replace(/[. ]/g,'');
+ const matched=records.filter(a=>a.who&&clean(a.who).includes(clean(j.text)));
+ if(matched.length)action(r,'События · '+matched.length,()=>{jump('Ход дела');const t=get('timeline');t.querySelector('select').value='';const q=t.querySelector('input');q.value=matched[0].who;q.oninput()})
+ }
+ }
+ if(!d.judges.length)node(judges,'small','','В карточке нет доступной информации о составе суда.');
+ const acts=node(s,'article','panel');acts.style.marginTop='12px';node(acts,'h3','','Судебные акты из реестра КАД · '+d.acts.length);
+ for(const entry of d.acts){
+ const item=node(acts,'div','entry');node(item,'small','',entry.heading);
+ if(entry.url)fileLink(item,entry.url,entry.text);else node(item,'div','',entry.text)
+ }
+ node(s,'p','foot','Отражены доступные сведения из карточки. Закрытые материалы требуют права доступа. Документы внутри PDF не включаются в поиск по тексту карточки.');
+ if(d.warnings.length){
+ const warn=node(document.querySelector('header'),'div','warning');
+ node(warn,'strong','','Часть сведений не загружена. ');node(warn,'span','',d.warnings.join(' · '));action(warn,'Открыть КАД',()=>window.chrome.webview.postMessage('card'))
+ }
+}
+sources();
+
+const nav=document.querySelector('nav');
+new ResizeObserver(()=>document.documentElement.style.setProperty('--navH',nav.offsetHeight+'px')).observe(nav);
+document.querySelector('nav button').click();</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

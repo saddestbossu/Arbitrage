@@ -1,0 +1,14 @@
+/app/
+/dist/
+/.deps/
+*.exe
+*.dll
+*.pdb
+*.cab
+*.zip
+*.pdf
+*.cache
+*.log
+*.bin
+*.json
+.vs/
